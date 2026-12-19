@@ -69,7 +69,6 @@ input[type=file]{display:none}.table-wrapper{width:100%;overflow-x:auto;border:1
 <button onclick="downloadTXT()">⬇️ &nbsp; Downloads</button>
 <button onclick="showWageCalculator()">🧮 &nbsp; Daily Wages Calculator</button>
 <button onclick="showSalarySlip()">🧾 &nbsp; Salary Slip Generator</button>
-<button onclick="showWagesSheet()">📑 &nbsp; Wages Sheet Generator</button>
 <button onclick="logout()">🚪 &nbsp; Logout</button>
 </div>
 <div class="sidebar-footer">© 2026 PF TOOL<br>by Karan Vaghela<br>📞 9574140727</div>
@@ -250,8 +249,11 @@ function handleExcel(event){
   try{
    const workbook=XLSX.read(new Uint8Array(e.target.result),{type:"array"});
    const sheet=workbook.Sheets[workbook.SheetNames[0]];
-   const rows=XLSX.utils.sheet_to_json(sheet,{defval:""});
-   if(!rows.length){alert("Excel file me data nahi mila.");return;}
+   const rows=XLSX.utils.sheet_to_json(sheet,{defval:""}).filter(row=>{
+    const n={};Object.keys(row).forEach(k=>n[normalizeHeader(k)]=row[k]);
+    return ["uan","membername","name","employeename","grosswages","gross","basicwages","basic"].some(k=>String(n[k]??"").trim()!=="");
+   });
+   if(!rows.length){alert("Excel file me employee data nahi mila. UAN, Name, Gross ya Basic me se koi detail bharo.");return;}
    employees=rows.map(row=>{
     const n={};Object.keys(row).forEach(k=>n[normalizeHeader(k)]=row[k]);
     return {uan:getValue(n,["uan"]),name:getValue(n,["membername","name","employeename"]),gross:getValue(n,["grosswages","gross"]),basic:getValue(n,["basicwages","basic"]),epsApplicable:String(getValue(n,["epsapplicable","epsmember","epsyesno"])||"YES").toUpperCase()==="NO"?"NO":"YES",ncp:getValue(n,["ncpdays","ncp"])||"0",refund:getValue(n,["refundofadvance","refund","advance"])};
